@@ -19,7 +19,7 @@
 
 namespace HNInput {
 static constexpr uint16_t PORT=56709;
-static std::atomic<bool> enabled{true},running{false};
+static std::atomic<bool> enabled{false},running{false};
 static std::atomic<uint32_t> peerIp{0};
 static std::mutex sampleLock;
 static std::thread worker;
@@ -132,10 +132,9 @@ static void clear(){std::lock_guard<std::mutex> guard(sampleLock);latest={};}
 }
 
 DECL_FUNCTION(int32_t, hn_VPADRead, VPADChan chan, VPADStatus *buffer, uint32_t count, VPADReadError *error) {
-    VPADReadError status=VPAD_READ_SUCCESS;
-    int32_t result=real_hn_VPADRead(chan,buffer,count,&status);
-    if(error)*error=status;
-    if(HNInput::IsEnabled()){
+    int32_t result=real_hn_VPADRead(chan,buffer,count,error);
+    const VPADReadError status=(error && result<=0)?*error:VPAD_READ_SUCCESS;
+    if(HNInput::IsEnabled() && HNInput::running.load()){
         if(result>0 && buffer && status==VPAD_READ_SUCCESS)HNInput::record(buffer[0]);
         else if(status==VPAD_READ_INVALID_CONTROLLER || status==VPAD_READ_UNINITIALIZED)HNInput::clear();
     }

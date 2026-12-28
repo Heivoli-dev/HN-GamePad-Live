@@ -1,68 +1,22 @@
-# HN GamePad Live 0.3-alpha — Heivoli Network
+# HN GamePad Live 0.4-alpha — Heivoli Network
 
-Un seul plugin Aroma pour l'écran du GamePad et les commandes, avec le
-logiciel PC de la v0.2. Pas besoin d'installer Network Input Server ou StreamMii
-séparément. La partie vidéo dérive de StreamMii (GPL), les commandes sont
-réimplémentées, compatibles avec notre protocole PC.
+Version de diagnostic après un crash signalé au lancement de Splatoon avec la v0.3. Compilation ne signifie pas validation sur une vraie Wii U.
 
-## Important : compilation requise
+## Installation
+- Télécharger HNGamePadLive.wps depuis les Releases GitHub. Retirer la v0.3 et tout StreamMii / Network Input Server concurrent. Ne modifier aucun autre plugin.
+- Copier uniquement le .wps dans `sd:/wiiu/environments/aroma/plugins/`, puis redémarrer.
+- Sur Windows : extraire les sources du même tag, lancer `pc/START-WINDOWS.bat` avec Python 3 (pas de paquet externe).
 
-Ce ZIP contient le **code source complet**, pas un fichier .wps compilé.
-La machine de développement n'a pas devkitPPC/WUPS/Docker. Le résultat n'a
-donc pas pu être compilé pour Wii U ni testé sur la console. Le fichier
-attendu après compilation est `aroma/HNGamePadLive.wps`.
+## Diagnostic progressif
+1. Lancer Splatoon sans activer le serveur ni la vidéo. Attendre le menu du jeu.
+2. Ouvrir Aroma (L + bas + moins), HN GamePad Live. Activer uniquement **Enable controller server**, noter l'adresse de la console, connecter le PC. Vérifier la stabilité et les boutons.
+3. Seulement si stable, activer **Enable experimental video** après le lancement du jeu. La capture attend 60 images DRC compatibles et utilise du JPEG à 320x180, au maximum 15 FPS. La capture nécessite le client PC connecté.
+4. Si l'écran disparaît ou le jeu se bloque, ne pas multiplier les essais : retirer le .wps console éteinte. Noter l'étape et photographier le code d'erreur si présent.
 
-### Option 1 — GitHub Actions (recommandé si tu ne veux pas installer le SDK)
-1. Créer un dépôt GitHub pour ce projet, et y déposer le contenu intégral
-   du ZIP (y compris le dossier caché `.github`).
-2. Dans Actions, sélectionner « Build HN GamePad Live (Aroma) » puis
-   « Run workflow ». Le workflow construit l'image Docker et le plugin.
-3. Si la compilation réussit, ouvrir le résultat et télécharger l'artefact
-   `HNGamePadLive-Aroma` contenant le .wps. Si elle échoue, transmettre le log.
-   Le workflow est préparé, mais n'a pas encore été exécuté.
+Les deux options reviennent à OFF lors de chaque changement d'application. La qualité et la cible sont volontairement fixes pour ce diagnostic. Les surfaces multisamplées, formats autres que RGBA8 et vues non standard sont ignorés (pas de vidéo pour ces jeux). Aucun GX2 n'est appelé par le worker JPEG. Les diagnostics sont envoyés à OSReport ; pas de journal sur SD.
 
-### Option 2 — Windows avec Docker Desktop
-Lancer `BUILD-AROMA-WINDOWS.bat`. Docker télécharge les dépendances de
-compilation, puis fabrique `aroma/HNGamePadLive.wps`.
+OBS : source navigateur `http://127.0.0.1:8765/?obs=1`, 1920x1080.
+TCP 56709, UDP 4242, LAN de confiance uniquement, pas de redirection Internet. Pas de son ni tactile. Modules standards Aroma compatibles requis.
 
-### Option 3 — devkitPro déjà installé
-Dans le dossier `aroma`, exécuter `make` avec devkitPPC, wut, WUPS,
-libmappedmemory, libnotifications et ppc-libjpeg-turbo installés.
-
-## Installation sur la Wii U (après compilation réussie)
-1. Retirer les anciens StreamMii et Network Input Server du dossier plugins
-   s'ils sont installés (ils utilisent les mêmes ports / fonctions).
-2. Copier uniquement `HNGamePadLive.wps` dans
-   `sd:/wiiu/environments/aroma/plugins/`.
-3. Les modules standards d'Aroma (WiiUPluginLoaderBackend, MemoryMappingModule
-   et NotificationModule) doivent être présents et compatibles.
-4. Redémarrer. Ouvrir le menu Aroma (L + bas + moins) et sélectionner
-   **HN GamePad Live**. Noter l'adresse Wii U et activer le serveur de commandes
-   ainsi que la vidéo. Par défaut : DRC, JPEG, 320x180, 15 FPS. La vidéo
-   est désactivée initialement pour ne pas solliciter la console sans accord.
-
-## PC / OBS
-1. Ouvrir `pc/START-WINDOWS.bat` (Python 3 requis, sans paquet supplémentaire).
-2. Entrer l'IP de la Wii U et cliquer Connecter, puis lancer un jeu.
-3. L'écran et les commandes utilisent le même client. Le plugin détecte
-   automatiquement l'adresse IP du PC connecté et lui envoie la vidéo JPEG.
-   TCP 56709 pour les commandes, UDP 4242 pour la vidéo.
-   Si le pare-feu Windows le demande, autoriser Python sur le réseau privé.
-4. Ajouter dans OBS une source navigateur :
-   `http://127.0.0.1:8765/?obs=1` (1920×1080).
-   Le fond est transparent. Ouvrir `pc/index.html` pour tester les boutons
-   sans Wii U.
-
-## Limites
-- Réseau local de confiance uniquement ; ne pas ouvrir les ports sur Internet.
-  Le plugin n'authentifie pas les clients. La vidéo est routée vers le premier
-  client TCP qui parle le protocole.
-- Pas de son dans le flux vidéo, ni de remontée du tactile/HOME/TV/POWER.
-- Le comportement dépend de chaque jeu et des restrictions StreamMii.
-  Si l'image est lente, réduire la résolution ou la fréquence dans Aroma.
-- Le flux JPEG PC et le format des commandes peuvent être testés sans console.
-  Le binaire Wii U reste à compiler et à valider sur matériel réel.
-
-Voir `aroma/NOTICE.md` et les licences pour les crédits et les conditions
-de redistribution. Le code de la partie Aroma doit rester disponible avec
-les distributions modifiées, selon la GPL.
+## Sources
+GitHub Actions compile le plugin via devkitPPC/WUPS et publie le .wps en préversion. Le code vidéo est dérivé de StreamMii (GPL), la partie commandes a été réimplémentée. Voir aroma/LICENSE, NOTICE.md, THIRD_PARTY_LICENSES.md.
