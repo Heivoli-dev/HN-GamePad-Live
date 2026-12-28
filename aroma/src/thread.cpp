@@ -121,7 +121,7 @@ namespace StreamMii {
         return size + (size / 255) + 16;
     }
 
-    static int NetworkThreadEntry(int argc, void *argv) {
+    static int NetworkThreadEntry(int argc, const char **argv) {
         DEBUG_FUNCTION_LINE("Network thread started");
 
         while (running) {
