@@ -1,0 +1,29 @@
+name: Build HN GamePad Live (Aroma)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'aroma/**'
+      - '.github/workflows/build.yml'
+permissions:
+  contents: read
+jobs:
+  aroma:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build container
+        run: docker build -t hn-aroma-builder aroma
+      - name: Build Wii U plugin
+        run: docker run --rm -v "$GITHUB_WORKSPACE/aroma:/project" hn-aroma-builder make -j2
+      - name: Verify build output
+        run: test -s aroma/HNGamePadLive.wps
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HNGamePadLive-Aroma
+          path: |
+            aroma/HNGamePadLive.wps
+            aroma/LICENSE
+            aroma/THIRD_PARTY_LICENSES.md
+            aroma/NOTICE.md
+          if-no-files-found: error
