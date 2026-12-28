@@ -24,7 +24,7 @@ static void cleanup(){
     free(jpeg); free(stack); free(worker);
     encoder=nullptr; jpeg=nullptr; stack=nullptr; worker=nullptr; capacity=0;
 }
-static int entry(int,void*){
+static int entry(int,const char**){
     while(running.load()){
         FrameMessage f{};
         if(!GetLatestFrame(f)){ OSSleepTicks(OSMillisecondsToTicks(3)); continue; }

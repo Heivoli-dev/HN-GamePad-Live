@@ -99,7 +99,7 @@ void CaptureFrame(const GX2ColorBuffer *buffer){
     }
     if(stable<60){ ++stable; return; }
     OSTime now=OSGetTime();
-    if(lastCapture && now-lastCapture<OSMillisecondsToTicks(67)) return;
+    if(lastCapture && now-lastCapture<static_cast<OSTime>(OSMillisecondsToTicks(67))) return;
     lastCapture=now;
     int i=-1;
     for(unsigned j=0;j<Slots;++j) if(!slots[j].busy){i=int(j);break;}
